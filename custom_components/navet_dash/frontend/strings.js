@@ -1,5 +1,6 @@
 // en, de, fi, nb, da, es
 export const STRINGS = {
+  "Panelen är inte en vanlig dashboard. Utseendet lästes av från det som visades, så resultatet kan bli ungefärligt.": ["The panel is not a regular dashboard. The look was read from what was shown, so the result may be approximate.", "Das Panel ist kein normales Dashboard. Das Aussehen wurde aus der Anzeige gelesen, das Ergebnis kann ungefähr sein.", "Paneeli ei ole tavallinen kojelauta. Ulkoasu luettiin näytetystä, joten tulos voi olla likimääräinen.", "Panelet er ikke et vanlig dashbord. Utseendet ble lest fra det som ble vist, så resultatet kan bli omtrentlig.", "Panelet er ikke et almindeligt dashboard. Udseendet blev læst fra det viste, så resultatet kan være omtrentligt.", "El panel no es un panel normal. El aspecto se leyó de lo mostrado, así que el resultado puede ser aproximado."],
   "Läs in utseende från dashboard": ["Import look from dashboard", "Aussehen aus Dashboard übernehmen", "Lue ulkoasu kojelaudasta", "Les inn utseende fra dashbord", "Indlæs udseende fra dashboard", "Importar aspecto de un panel"],
   "Inläst dashboard": ["Imported dashboard", "Importiertes Dashboard", "Tuotu kojelauta", "Importert dashbord", "Importeret dashboard", "Panel importado"],
   "Dashboard": ["Dashboard", "Dashboard", "Kojelauta", "Dashbord", "Dashboard", "Panel"],

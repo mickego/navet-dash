@@ -2,6 +2,11 @@
 
 Varje version har en rubrik `## 3.8.0`. Texten under rubriken blir release-texten på GitHub.
 
+## 3.7.1
+
+- **Läs in utseende** visar nu alla paneler i sidomenyn, även de som integrationer lägger in och som inte är vanliga Lovelace-dashboards (markerade med panelens typ). Utseendet läses då av från det som visas och kan bli ungefärligt.
+- Release och HACS: skripten körs med `bash`, `lovelace` som `after_dependencies`, ikon, licens och länkar i manifestet.
+
 ## 3.7.0
 
 - **Läs in utseende från dashboard** (Teman): öppnar en vald dashboard och vy osynligt och lokalt, läser av färger, rundning, kantlinje, skugga och bakgrundsfärg och gör dem till ett eget tema som kan justeras och exporteras. Fungerar även för dashboards skapade av integrationer och för standarddashboarden.

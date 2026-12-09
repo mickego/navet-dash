@@ -33,8 +33,10 @@ async function withFrame(path, index, read) {
       let doc; try { doc = frame.contentDocument; } catch (e) { return null; }
       const here = frame.contentWindow.location.pathname;
       if (!doc || /^\/(auth|login)/.test(here) || (path !== "lovelace" && !here.startsWith(`/${path}`))) { if (i > 12) return null; continue; }
-      const view = findIn(doc, "hui-view"), card = view && findIn(view, "ha-card");
-      if (view && card && (view._config?.cards?.length || view._config?.sections?.length || view._config?.panel || i > 20)) {
+      const hui = findIn(doc, "hui-view"), anyCard = findIn(doc, "ha-card");
+      const view = hui || findIn(doc, "partial-panel-resolver") || doc.body, card = (hui && findIn(hui, "ha-card")) || anyCard || view;
+      const ready = hui ? (card !== view && (hui._config?.cards?.length || hui._config?.sections?.length || hui._config?.panel || i > 20)) : i > 16 && (anyCard || i > 28);
+      if (ready) {
         await new Promise((r) => setTimeout(r, 800));
         return read({ doc, win: frame.contentWindow, view, card, root: findIn(doc, "ha-panel-lovelace") });
       }
@@ -60,7 +62,9 @@ export async function readLook(urlPath, index = 0, name = "") {
       el = el.parentElement || host;
     }
     const cfg = view._config || {};
+    const component = view.localName;
     return {
+      generic: !view._config,
       title: cfg.title || root?.lovelace?.config?.title || "",
       viewTheme: cfg.theme || "",
       bg: bgColor || v("--primary-background-color") || v("--lovelace-background"),
@@ -95,12 +99,23 @@ export async function readLook(urlPath, index = 0, name = "") {
   return { theme, found, dropped: { bgImage: !!found.bgImage && !theme.background, cardImage: !!found.cardImage && !theme.cardBackground } };
 }
 
+// Alla paneler i sidomenyn. Integrationer lägger ofta in egna paneler som inte är vanliga Lovelace-dashboards.
+const SKIP = new Set(["my", "notfound", "maintenance", "marketplace", "config", "developer-tools", "profile", "history", "logbook", "map", "energy", "media-browser", "todo", "calendar", "notifications", "navet-dash", "navet-studio", "light", "security", "climate"]);
+export async function listPanels(panel) {
+  const hass = panel.realHass || panel.hass;
+  const base = await listDashboards(panel).catch(() => []);
+  const seen = new Set(base.map((x) => x.url_path ?? "lovelace"));
+  const extra = Object.values(hass.panels || {}).filter((p) => p.url_path && !p.url_path.startsWith("_") && !seen.has(p.url_path) && !SKIP.has(p.url_path) && !SKIP.has(p.component_name) && (p.title || p.url_path))
+    .map((p) => ({ url_path: p.url_path, title: `${p.title || p.url_path} (${p.component_name})`, other: true }));
+  return [...base, ...extra.sort((a, b) => a.title.localeCompare(b.title))];
+}
+
 export function lookImportDialog(panel) {
   panel.dialog(t("Läs in utseende från dashboard"), (d) => {
     const dash = h("select", { "aria-label": t("Dashboard") });
     const idx = h("input", { type: "number", min: 1, value: 1, "aria-label": t("Vy nummer") });
     const status = h("div", { role: "status" }), result = h("div", { style: "display:contents" });
-    listDashboards(panel).then((list) => dash.replaceChildren(...list.map((x) => h("option", { value: x.url_path ?? "" }, x.title || x.url_path || t("Standarddashboard")))))
+    listPanels(panel).then((list) => dash.replaceChildren(...list.map((x) => h("option", { value: x.url_path ?? "" }, x.title || x.url_path || t("Standarddashboard")))))
       .catch((e) => { status.textContent = t("Kunde inte läsa listan: {e}", { e: e?.message || String(e) }); });
     const go = h("button", { class: "btn primary", type: "button", onclick: async () => {
       go.disabled = true; result.replaceChildren(); status.textContent = t("Öppnar dashboarden osynligt och läser av utseendet, det kan ta en stund…");
@@ -111,6 +126,7 @@ export function lookImportDialog(panel) {
       const th = r.theme, c = th.colors;
       const notes = [];
       if (r.dropped.bgImage || r.dropped.cardImage) notes.push(t("Bakgrunden är en bild eller ett mönster som inte kunde tas med. Välj bild i temaeditorn."));
+      if (r.found.generic) notes.push(t("Panelen är inte en vanlig dashboard. Utseendet lästes av från det som visades, så resultatet kan bli ungefärligt."));
       if (r.found.viewTheme) notes.push(t("Vyn använder HA-temat {n}.", { n: r.found.viewTheme }));
       notes.push(t("Effekter från card-mod och specialkort följer inte med."));
       result.replaceChildren(
