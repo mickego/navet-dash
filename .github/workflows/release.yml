@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Kontrollera versionen
         id: ver
-        run: echo "version=$(scripts/version.sh)" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(bash scripts/version.sh)" >> "$GITHUB_OUTPUT"
       - name: Finns releasen redan?
         id: exists
         env:
@@ -28,10 +28,10 @@ jobs:
           if gh release view "v${{ steps.ver.outputs.version }}" >/dev/null 2>&1; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
       - name: Bygg zip
         if: steps.exists.outputs.exists == 'false'
-        run: scripts/build-zip.sh
+        run: bash scripts/build-zip.sh
       - name: Release-text
         if: steps.exists.outputs.exists == 'false'
-        run: scripts/notes.sh "${{ steps.ver.outputs.version }}" > notes.md
+        run: bash scripts/notes.sh "${{ steps.ver.outputs.version }}" > notes.md
       - name: Skapa release
         if: steps.exists.outputs.exists == 'false'
         env:
