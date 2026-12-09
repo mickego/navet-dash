@@ -1,0 +1,43 @@
+name: Release
+
+# Skapar en GitHub-release automatiskt när versionen i manifest.json höjs på main.
+# Taggen blir v<version>, release-texten hämtas ur CHANGELOG.md och navet_dash.zip bifogas (HACS laddar ner den).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "custom_components/navet_dash/manifest.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kontrollera versionen
+        id: ver
+        run: echo "version=$(scripts/version.sh)" >> "$GITHUB_OUTPUT"
+      - name: Finns releasen redan?
+        id: exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v${{ steps.ver.outputs.version }}" >/dev/null 2>&1; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Bygg zip
+        if: steps.exists.outputs.exists == 'false'
+        run: scripts/build-zip.sh
+      - name: Release-text
+        if: steps.exists.outputs.exists == 'false'
+        run: scripts/notes.sh "${{ steps.ver.outputs.version }}" > notes.md
+      - name: Skapa release
+        if: steps.exists.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ steps.ver.outputs.version }}" navet_dash.zip \
+            --target "${{ github.sha }}" \
+            --title "Navet Dash ${{ steps.ver.outputs.version }}" \
+            --notes-file notes.md --latest
