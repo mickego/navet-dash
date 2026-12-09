@@ -1,12 +1,23 @@
 {
   "domain": "navet_dash",
   "name": "Navet Dash",
-  "codeowners": [],
+  "after_dependencies": [
+    "lovelace"
+  ],
+  "codeowners": [
+    "@mickego"
+  ],
   "config_flow": true,
-  "dependencies": ["frontend", "http", "panel_custom", "websocket_api"],
-  "documentation": "https://github.com/",
+  "dependencies": [
+    "frontend",
+    "http",
+    "panel_custom",
+    "websocket_api"
+  ],
+  "documentation": "https://github.com/mickego/navet-dash",
   "integration_type": "service",
   "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/mickego/navet-dash/issues",
   "requirements": [],
   "single_config_entry": true,
   "version": "3.7.0"

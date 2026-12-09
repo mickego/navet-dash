@@ -13,4 +13,4 @@ open(p,"w").write(json.dumps(d,indent=2,ensure_ascii=False)+"\n")
 p="custom_components/navet_dash/const.py"; s=open(p).read()
 open(p,"w").write(re.sub(r"(?m)^VERSION = \".*\"",f"VERSION = \"{v}\"",s,count=1))
 P
-scripts/version.sh >/dev/null && echo "Version $v är satt. Pusha till main så skapas releasen automatiskt."
+bash scripts/version.sh >/dev/null && echo "Version $v är satt. Pusha till main så skapas releasen automatiskt."
