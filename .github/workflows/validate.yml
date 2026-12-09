@@ -24,6 +24,6 @@ jobs:
       - uses: actions/checkout@v4
       - name: Versioner, ändringslogg och JS-syntax
         run: |
-          scripts/version.sh
+          bash scripts/version.sh
           for f in custom_components/navet_dash/frontend/*.js; do node --check "$f"; done
           python3 -m py_compile custom_components/navet_dash/*.py
