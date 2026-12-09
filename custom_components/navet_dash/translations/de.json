@@ -1,0 +1,24 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Navet Dash",
+        "description": "Navet Dash zur Seitenleiste hinzufügen. Den Gemini-Schlüssel gibst du im Panel ein."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Navet Dash ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Navet Dash",
+        "data": {
+          "show_dash": "Navet Dash in der Seitenleiste anzeigen",
+          "show_studio": "Navet Studio in der Seitenleiste anzeigen"
+        }
+      }
+    }
+  }
+}

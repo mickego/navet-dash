@@ -1,0 +1,24 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Navet Dash",
+        "description": "Lägger till Navet Dash i sidomenyn. Gemini-nyckeln anger du sedan i panelen."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Navet Dash är redan tillagd."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Navet Dash",
+        "data": {
+          "show_dash": "Visa Navet Dash i menyn",
+          "show_studio": "Visa Navet Studio i menyn"
+        }
+      }
+    }
+  }
+}

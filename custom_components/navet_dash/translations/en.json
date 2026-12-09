@@ -1,0 +1,24 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Navet Dash",
+        "description": "Adds Navet Dash to the sidebar. Enter your Gemini key in the panel."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Navet Dash is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Navet Dash",
+        "data": {
+          "show_dash": "Show Navet Dash in the sidebar",
+          "show_studio": "Show Navet Studio in the sidebar"
+        }
+      }
+    }
+  }
+}

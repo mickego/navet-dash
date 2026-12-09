@@ -1,0 +1,24 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Navet Dash",
+        "description": "Añade Navet Dash a la barra lateral. La clave de Gemini se introduce en el panel."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Navet Dash ya está configurado."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Navet Dash",
+        "data": {
+          "show_dash": "Mostrar Navet Dash en la barra lateral",
+          "show_studio": "Mostrar Navet Studio en la barra lateral"
+        }
+      }
+    }
+  }
+}

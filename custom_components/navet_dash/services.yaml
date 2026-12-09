@@ -1,0 +1,24 @@
+set_theme:
+  fields:
+    theme:
+      required: true
+      example: "Nattväktaren"
+      selector:
+        text:
+    profile:
+      required: false
+      example: "Kök"
+      selector:
+        text:
+set_dashboard_theme:
+  fields:
+    theme:
+      required: true
+      example: "Nattväktaren"
+      selector:
+        text:
+    dashboard:
+      required: false
+      example: "lovelace"
+      selector:
+        text:
