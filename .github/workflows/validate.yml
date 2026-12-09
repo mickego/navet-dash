@@ -1,0 +1,29 @@
+name: Validera
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  hassfest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: home-assistant/actions/hassfest@master
+  hacs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hacs/action@main
+        with:
+          category: integration
+  konsekvens:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versioner, ändringslogg och JS-syntax
+        run: |
+          scripts/version.sh
+          for f in custom_components/navet_dash/frontend/*.js; do node --check "$f"; done
+          python3 -m py_compile custom_components/navet_dash/*.py
