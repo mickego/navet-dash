@@ -111,6 +111,25 @@ Ett andra menyval, **Navet Studio**, med hela temaskaparen skild från din vanli
 
 **Teman → Hantera teman:** lista över dina egna teman med storlek, förhandsfärger och markering för bilder. Ta bort flera på en gång, **exportera** enskilda eller markerade teman som en liten `.json`-fil (utan nycklar eller inställningar) och **importera** teman från andra. Import läggs till, ersätter inget, och rensas på samma sätt som teman från Gemini. Finns i både Navet Dash och Studio.
 
+## Popups
+
+**Teman → Popups.** Figurer som går över skärmen, popup-rutor med pratbubbla som tittar in från en kant och dekorer i hörn eller längs kanter. De visas på alla Home Assistants dashboards, inte bara i Navet Dash. Ladda om sidan en gång efter uppdatering.
+
+- **Styrning med datum och regler:** samma regler som i automatiska teman (klockslag, sol, väder, årstid, datum MM-DD, högtid, entitet, användare). Välj om någon eller alla regler ska stämma, hur länge objektet syns och om det kommer tillbaka efter ett antal minuter.
+- **Bakgrund:** en egen eller Gemini-skapad bild kan täcka hela dashboarden under popupvisningen, med inton, uttoning och synlighet som du väljer.
+- **Bild och röst:** i popup-redigeraren kan du skapa bilden med Gemini (anropet visas och kan ändras före sändning) och låta texten läsas upp med valbar röst, med eller utan text på skärmen. Rösterna kommer från enhetens webbläsare, och många webbläsare kräver ett klick på sidan före ljud. `show_popup` har även fältet `speak`.
+- **Home Assistants automationer:** `navet_dash.show_popup` (med `item`, valfri `message` och `duration`, eller utan `item` med `emoji` och `message` för en engångspopup), `navet_dash.hide_popups` och `navet_dash.set_popup_enabled` (`item`, `enabled`).
+- **Hanteras i Navet Dash:** lägg till, redigera, pausa, kör nu och stoppa. 21 inbyggda animerade figurer, emoji eller egna bilder (GIF, WebP, APNG, PNG). Färdigt paket med högtider, paket, tvätt och regn.
+- **Bilder från Navet, zoom och text:** välj bilder som skapats i dina teman, zooma mot en punkt och animera zoomen, och lägg på text (pratbubbla, textrad, rullande, skrivmaskin, vågande, pulserande) som även kan hämtas live från en entitet med `{state}`, `{name}`, `{unit}`.
+- Skala, högsta antal samtidiga objekt, begränsning till vissa dashboards och hänsyn till minskad rörelse.
+
+```yaml
+action: navet_dash.show_popup
+data:
+  item: Paket levererat
+  message: Ett paket ligger vid dörren
+```
+
 ## Ändringar
 
 Se [CHANGELOG.md](CHANGELOG.md) och sidan Releases på GitHub.

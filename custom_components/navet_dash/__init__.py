@@ -33,6 +33,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     data["studio_store"] = Store(hass, 1, f"{DOMAIN}.studio")
     data["history_store"] = Store(hass, 1, f"{DOMAIN}.history")
     data["themes_store"] = Store(hass, 1, f"{DOMAIN}.themes")
+    data["popups_store"] = Store(hass, 1, f"{DOMAIN}.popups")
     # Nyckeln sparas separat och skickas aldrig tillbaka till webbläsaren.
     data["secret_store"] = Store(hass, 1, f"{DOMAIN}.secret", private=True)
 
@@ -40,7 +41,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         await hass.http.async_register_static_paths(
             [StaticPathConfig(STATIC_URL, str(Path(__file__).parent / "frontend"), False)]
         )
-        for command in (ws_get, ws_save, ws_save_part, ws_set_key, ws_models, ws_generate, ws_image, ws_export_theme, ws_remove_theme, ws_theme_info, ws_history_list, ws_history_add, ws_history_restore, ws_history_delete, ws_sync_themes):
+        for command in (ws_get, ws_save, ws_save_part, ws_set_key, ws_models, ws_generate, ws_image, ws_export_theme, ws_remove_theme, ws_theme_info, ws_history_list, ws_history_add, ws_history_restore, ws_history_delete, ws_sync_themes, ws_popups_get, ws_popups_save):
             websocket_api.async_register_command(hass, command)
         async def _handle_set_theme(call):
             await _set_theme(hass, call)
@@ -51,7 +52,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             await _set_dashboard_theme(hass, call)
 
         hass.services.async_register(DOMAIN, "set_dashboard_theme", _handle_dashboard_theme, schema=SET_DASHBOARD_THEME_SCHEMA)
+        async def _handle_show_popup(call):
+            await _popup_service(hass, call, "show")
+
+        async def _handle_hide_popups(call):
+            await _popup_service(hass, call, "hide")
+
+        async def _handle_popup_enabled(call):
+            await _popup_service(hass, call, "enable")
+
+        hass.services.async_register(DOMAIN, "show_popup", _handle_show_popup, schema=SHOW_POPUP_SCHEMA)
+        hass.services.async_register(DOMAIN, "hide_popups", _handle_hide_popups, schema=vol.Schema({}))
+        hass.services.async_register(DOMAIN, "set_popup_enabled", _handle_popup_enabled, schema=SET_POPUP_SCHEMA)
         data["registered"] = True
+    # Popup-motorn laddas på alla Home Assistants sidor (även andra dashboards).
+    if not data.get("popups_js"):
+        frontend.add_extra_js_url(hass, f"{STATIC_URL}/popups-global.js")
+        data["popups_js"] = True
     await hass.config_entries.async_forward_entry_setups(entry, ["select"])
 
     # Båda panelerna delar kod. Man kan stänga av någon av dem under Konfigurera.
@@ -93,6 +110,8 @@ async def _options_changed(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    if hass.data[DOMAIN].pop("popups_js", False):
+        frontend.remove_extra_js_url(hass, f"{STATIC_URL}/popups-global.js")
     for url in hass.data[DOMAIN].pop("panels", []):
         frontend.async_remove_panel(hass, url)
     return await hass.config_entries.async_unload_platforms(entry, ["select"])
@@ -663,3 +682,71 @@ async def ws_remove_theme(hass, connection, msg):
         return True
 
     connection.send_result(msg["id"], {"removed": await hass.async_add_executor_job(_remove)})
+
+
+
+# ---- Popups: figurer, popup-rutor och dekorer över Home Assistants sidor ----
+
+POPUP_EVENT = f"{DOMAIN}_popup"
+POPUP_UPDATED = f"{DOMAIN}_popups_updated"
+SHOW_POPUP_SCHEMA = vol.Schema(
+    {
+        vol.Optional("item"): vol.All(str, vol.Length(max=80)),
+        vol.Optional("message"): vol.All(str, vol.Length(max=300)),
+        vol.Optional("emoji"): vol.All(str, vol.Length(max=8)),
+        vol.Optional("duration"): vol.All(vol.Coerce(int), vol.Range(min=1, max=3600)),
+        vol.Optional("speak"): bool,
+        vol.Optional("edge"): vol.In(["left", "right", "top", "bottom", "any"]),
+    }
+)
+SET_POPUP_SCHEMA = vol.Schema({vol.Required("item"): vol.All(str, vol.Length(max=80)), vol.Required("enabled"): bool})
+
+
+def _popup_find(config: dict, wanted: str) -> dict | None:
+    wanted = wanted.strip().lower()
+    for item in config.get("items", []):
+        if wanted in (str(item.get("id", "")).lower(), str(item.get("name", "")).lower()):
+            return item
+    return None
+
+
+async def _popup_service(hass: HomeAssistant, call, action: str) -> None:
+    store = hass.data[DOMAIN]["popups_store"]
+    config = await store.async_load() or {"items": []}
+    name = call.data.get("item")
+    if action == "hide":
+        hass.bus.async_fire(POPUP_EVENT, {"action": "hide"})
+        return
+    item = _popup_find(config, name) if name else None
+    if name and item is None:
+        known = ", ".join(sorted(str(i.get("name")) for i in config.get("items", []))) or "inga"
+        raise vol.Invalid(f"Okänt popup-objekt: {name}. Finns: {known}")
+    if action == "enable":
+        item["on"] = call.data["enabled"]
+        await store.async_save(config)
+        hass.bus.async_fire(POPUP_UPDATED, {})
+        return
+    payload = {"action": "show", "item": item.get("id") if item else None, "message": call.data.get("message"), "duration": call.data.get("duration"), "speak": call.data.get("speak")}
+    if item is None:
+        payload["adhoc"] = {"emoji": call.data.get("emoji") or "🔔", "edge": call.data.get("edge") or "any"}
+    hass.bus.async_fire(POPUP_EVENT, payload)
+
+
+@websocket_api.websocket_command({vol.Required("type"): "navet_dash/popups_get"})
+@websocket_api.async_response
+async def ws_popups_get(hass, connection, msg):
+    connection.send_result(msg["id"], await hass.data[DOMAIN]["popups_store"].async_load() or {"items": []})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "navet_dash/popups_save", vol.Required("config"): dict})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_popups_save(hass, connection, msg):
+    config = msg["config"]
+    items = config.get("items")
+    if not isinstance(items, list) or len(items) > 60:
+        connection.send_error(msg["id"], "invalid_format", "Högst 60 objekt.")
+        return
+    await hass.data[DOMAIN]["popups_store"].async_save(config)
+    hass.bus.async_fire(POPUP_UPDATED, {})
+    connection.send_result(msg["id"])

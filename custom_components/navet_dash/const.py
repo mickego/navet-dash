@@ -1,6 +1,6 @@
 """Konstanter för Navet Dash."""
 DOMAIN = "navet_dash"
-VERSION = "3.7.1"
+VERSION = "3.11.0"
 AUTO_OPTION = "auto"
 PANEL_URL = "navet-dash"
 STUDIO_URL = "navet-studio"

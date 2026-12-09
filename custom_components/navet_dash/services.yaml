@@ -22,3 +22,52 @@ set_dashboard_theme:
       example: "lovelace"
       selector:
         text:
+
+show_popup:
+  fields:
+    item:
+      required: false
+      example: "Paket levererat"
+      selector:
+        text:
+    message:
+      required: false
+      example: "Ett paket ligger vid dörren"
+      selector:
+        text:
+    emoji:
+      required: false
+      example: "📦"
+      selector:
+        text:
+    duration:
+      required: false
+      example: 20
+      selector:
+        number:
+          min: 1
+          max: 3600
+          unit_of_measurement: s
+    speak:
+      required: false
+      selector:
+        boolean:
+    edge:
+      required: false
+      selector:
+        select:
+          options: [left, right, top, bottom, any]
+
+hide_popups:
+
+set_popup_enabled:
+  fields:
+    item:
+      required: true
+      example: "Jul"
+      selector:
+        text:
+    enabled:
+      required: true
+      selector:
+        boolean:

@@ -23,6 +23,7 @@ import { helpDialog } from "./help.js";
 import { globeFields } from "./globeui.js";
 import { modelFields } from "./modelui.js";
 import { lookImportDialog } from "./lookimport.js";
+import { popupsDialog } from "./popupsui.js";
 import { renderFree, arrangeDialog } from "./freecanvas.js";
 
 export class NavetDashPanel extends HTMLElement {
@@ -583,6 +584,7 @@ export class NavetDashPanel extends HTMLElement {
           h("button", { class: "btn", onclick: () => cardLookDialog(this) }, icon("mdi:cards"), t("Kortutseende")),
           h("button", { class: "btn", onclick: () => this.themeEditor("objects") }, icon("mdi:bird"), t("Rörliga objekt")),
           h("button", { class: "btn", onclick: () => exportDialog(this) }, icon("mdi:export"), t("Exportera till Home Assistant")),
+          h("button", { class: "btn", onclick: () => popupsDialog(this) }, icon("mdi:party-popper"), t("Popups")),
           h("button", { class: "btn", onclick: () => lookImportDialog(this) }, icon("mdi:file-import"), t("Läs in utseende från dashboard")),
           h("button", { class: "btn", onclick: () => themeManager(this) }, icon("mdi:palette-swatch"), t("Hantera teman")),
           h("button", { class: "btn", onclick: () => autoDialog(this) }, icon("mdi:theme-light-dark"), t("Automatiska teman")),

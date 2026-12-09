@@ -1,6 +1,38 @@
 # Ändringslogg
 
-Varje version har en rubrik `## 3.8.0`. Texten under rubriken blir release-texten på GitHub.
+Varje version har en rubrik `## <version>`. Texten under rubriken blir release-texten på GitHub.
+
+## 3.11.0
+
+- Popups: egen eller Gemini-skapad bakgrundsbild som täcker hela dashboarden bara medan popupen visas. Tonas in och ut med valbar tid, valbar synlighet och anpassning (fyll skärmen eller hela bilden). Dashboarden går att använda ovanpå. Valfritt att visa bara bakgrunden utan figur.
+- Gemini-anropet för bakgrunden visas och kan ändras innan det skickas.
+
+## 3.10.0
+
+- Popups: skapa en bild med Gemini direkt i popup-redigeraren. Hela anropet (prompt, modell, format) visas och kan ändras innan något skickas, och bakgrunden kan tas bort automatiskt.
+- Popups: text kan läsas upp med röst (webbläsarens röster). Välj röst, hastighet, tonhöjd och volym, prova rösten, och läs upp igen när entitetens text ändras.
+- Popups: texten kan döljas så att bara uppläsningen används.
+- Tjänsten `navet_dash.show_popup` har nytt valfritt fält `speak`.
+
+## 3.9.0
+
+- **Bilder från Navet** i popups: välj bland rörliga objekt, bakgrunder och kortbilder som skapats i dina teman (även de Gemini ritat).
+- **Zoom**: zooma in 1 till 5 gånger mot en valfri punkt i bilden. Zoomen kan animeras över ett antal sekunder (in, ut eller fram och tillbaka). Bilden kan beskäras till cirkel eller rundade hörn och dyka upp med pop, intoning, snurr eller fall.
+- **Text till bilden**: pratbubbla, textrad, rullande text, skrivmaskin, vågande bokstäver eller pulserande text, med egen färg, storlek och plats. Gäller alla typer.
+- **Text från entitet**: skriv `{state}`, `{name}`, `{unit}` eller `{attr:namn}`. Tom text ger namn, värde och enhet. Texten uppdateras medan den visas. Tjänsten `show_popup` kan skicka en egen text.
+- Ändrade eller borttagna objekt byts nu ut direkt i stället för att ligga kvar på skärmen.
+
+## 3.8.1
+
+- **21 inbyggda animerade figurer** till popups: tomte, snögubbe, snöflinga, julgran, klocka, pumpa, spöke, fladdermus, hare, påskägg, blomma, fyrverkeri, tårta, present, paket, hjärta, stjärna, sol, regnmoln, tvättmaskin och ballong. Välj i objektets inställningar, ingen uppladdning behövs. Det färdiga paketet använder dem.
+
+## 3.8.0
+
+- **Popups** (Teman → Popups): figurer som går över skärmen, popup-rutor med pratbubbla som tittar in från en kant och dekorer i hörn eller längs kanter. Visas på alla Home Assistants dashboards.
+- Styrs av **datum och regler**: samma regler som automatiska teman (klockslag, sol, väder, årstid, datum, högtid, entitet, användare), valfritt "någon" eller "alla" regler, upprepning efter minuter och visningstid i sekunder.
+- Styrs av **Home Assistants automationer** med tjänsterna `navet_dash.show_popup` (objekt eller engångspopup med emoji och text), `navet_dash.hide_popups` och `navet_dash.set_popup_enabled`.
+- Hanteras i Navet Dash: lägg till, redigera, pausa, kör nu och stoppa. Egna bilder (GIF, WebP, APNG, PNG) eller emoji. Färdigt paket med högtider, paketavisering, tvätt och regn.
+- Skala, högsta antal samtidiga objekt och hänsyn till minskad rörelse. Begränsa till vissa dashboards.
 
 ## 3.7.1
 
